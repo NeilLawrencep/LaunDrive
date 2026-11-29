@@ -1,4 +1,273 @@
 ﻿@page
 @model LaunDrive.Pages.Admin.OrderDetailsModel
+@using LaunDrive.Services
+@using Microsoft.AspNetCore.Mvc.Rendering
+
 @{
+    ViewData["Title"] = "Order Details";
+
+    var order = Model.Order!;
+
+    var services = new List<string>();
+
+    if (order.Wash)
+    {
+        services.Add("Wash");
+    }
+
+    if (order.Iron)
+    {
+        services.Add("Iron");
+    }
+
+    if (order.Fold)
+    {
+        services.Add("Fold");
+    }
+
+    decimal washTotal = order.Wash
+        ? LaundryPricingService.WashPrice * order.NumberOfPieces
+        : 0m;
+
+    decimal ironTotal = order.Iron
+        ? LaundryPricingService.IronPrice * order.NumberOfPieces
+        : 0m;
+
+    decimal foldTotal = order.Fold
+        ? LaundryPricingService.FoldPrice * order.NumberOfPieces
+        : 0m;
 }
+
+<div class="admin-order-details">
+
+    <!-- PAGE HEADING -->
+    <div class="order-details-heading">
+
+        <a asp-page="/Admin/Orders"
+           class="order-details-back">
+            ← Back to Manage Orders
+        </a>
+
+        <h1>Order Details</h1>
+
+        <p>
+            View customer information and update
+            the laundry status and payment.
+        </p>
+
+    </div>
+
+    <!-- ORDER HEADER -->
+    <section class="order-details-header">
+
+        <div>
+            <h2>Order #@order.LaundryOrderId</h2>
+
+            <p class="order-tracking-number">
+                @order.TrackingNumber
+            </p>
+
+            <p>
+                Placed on
+                @order.CreatedAt.ToString("MMM dd, yyyy - h:mm tt")
+            </p>
+        </div>
+
+        <span class="order-current-status">
+            @order.OrderStatus
+        </span>
+
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <div class="order-details-grid">
+
+        <!-- LEFT COLUMN -->
+        <div class="order-details-information">
+
+            <!-- CUSTOMER INFORMATION -->
+            <section class="order-details-card">
+
+                <h2>Customer Information</h2>
+
+                <div class="order-details-row">
+                    <span>Full Name</span>
+                    <strong>@order.CustomerName</strong>
+                </div>
+
+                <div class="order-details-row">
+                    <span>Contact Number</span>
+                    <strong>@order.ContactNumber</strong>
+                </div>
+
+                <div class="order-details-row">
+                    <span>Pickup Address</span>
+                    <strong>@order.PickupAddress</strong>
+                </div>
+
+                <div class="order-details-row">
+                    <span>Delivery Address</span>
+                    <strong>@order.DeliveryAddress</strong>
+                </div>
+
+            </section>
+
+            <!-- LAUNDRY INFORMATION -->
+            <section class="order-details-card">
+
+                <h2>Laundry Information</h2>
+
+                <div class="order-details-row">
+                    <span>Selected Services</span>
+                    <strong>@string.Join(" + ", services)</strong>
+                </div>
+
+                <div class="order-details-row">
+                    <span>Number of Pieces</span>
+                    <strong>@order.NumberOfPieces</strong>
+                </div>
+
+                <div class="order-details-row">
+                    <span>Pickup Schedule</span>
+                    <strong>
+                        @order.PickupSchedule.ToString("MMM dd, yyyy - h:mm tt")
+                    </strong>
+                </div>
+
+                <div class="order-details-row">
+                    <span>Delivery Schedule</span>
+                    <strong>
+                        @order.DeliverySchedule.ToString("MMM dd, yyyy - h:mm tt")
+                    </strong>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(order.SpecialInstructions))
+                {
+                    <div class="order-details-row">
+                        <span>Special Instructions</span>
+                        <strong>@order.SpecialInstructions</strong>
+                    </div>
+                }
+
+            </section>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="order-details-sidebar">
+
+            <!-- PRICE BREAKDOWN -->
+            <section class="order-details-card">
+
+                <h2>Price Breakdown</h2>
+
+                @if (order.Wash)
+                {
+                    <div class="order-details-row">
+                        <span>
+                            Wash (@order.NumberOfPieces ×
+                            ₱@LaundryPricingService.WashPrice)
+                        </span>
+                        <strong>₱@(washTotal.ToString("N2"))</strong>
+                    </div>
+                }
+
+                @if (order.Iron)
+                {
+                    <div class="order-details-row">
+                        <span>
+                            Iron (@order.NumberOfPieces ×
+                            ₱@LaundryPricingService.IronPrice)
+                        </span>
+                        <strong>₱@(ironTotal.ToString("N2"))</strong>
+                    </div>
+                }
+
+                @if (order.Fold)
+                {
+                    <div class="order-details-row">
+                        <span>
+                            Fold (@order.NumberOfPieces ×
+                            ₱@LaundryPricingService.FoldPrice)
+                        </span>
+                        <strong>₱@(foldTotal.ToString("N2"))</strong>
+                    </div>
+                }
+
+                <div class="order-details-row">
+                    <span>Pickup and Delivery</span>
+                    <strong>
+                        ₱@(LaundryPricingService.DeliveryFee.ToString("N2"))
+                    </strong>
+                </div>
+
+                <div class="order-details-total">
+                    <span>Total Price</span>
+                    <strong>₱@order.TotalPrice.ToString("N2")</strong>
+                </div>
+
+            </section>
+
+            <!-- UPDATE ORDER -->
+            <section class="order-details-card">
+
+                <h2>Update Order</h2>
+
+                <form method="post"
+                      asp-route-id="@order.LaundryOrderId"
+                      class="order-update-form">
+
+                    <!-- VALIDATION ERRORS -->
+                    <div asp-validation-summary="All"
+                         class="validation-summary">
+                    </div>
+
+                    <!-- LAUNDRY STATUS -->
+                    <div class="order-update-field">
+
+                        <label asp-for="SelectedStatus">
+                            Laundry Status
+                        </label>
+
+                        <select asp-for="SelectedStatus"
+                                asp-items="@(new SelectList(Model.AvailableStatuses))">
+                        </select>
+
+                    </div>
+
+                    <!-- PAYMENT STATUS -->
+                    <div class="order-update-field">
+
+                        <label asp-for="SelectedPaymentStatus">
+                            Payment Status
+                        </label>
+
+                        <select asp-for="SelectedPaymentStatus">
+
+                            <option value="Unpaid">Unpaid</option>
+                            <option value="Paid">Paid</option>
+
+                        </select>
+
+                    </div>
+
+                    <p class="order-payment-note">
+                        Payment Method:
+                        <strong>@order.PaymentMethod</strong>
+                    </p>
+
+                    <!-- SAVE BUTTON -->
+                    <button type="submit"
+                            class="order-save-button">
+                        Save Changes
+                    </button>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>

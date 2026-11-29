@@ -22,35 +22,36 @@ namespace LaunDrive.Pages.Customer
         [Required(ErrorMessage = "Please enter your tracking number.")]
         public string TrackingNumber { get; set; } = string.Empty;
 
-        // Order found in the database
+        // Order found through manual search
         public LaundryOrder? Order { get; private set; }
 
-        // Runs when the customer opens the page
-        public void OnGet()
-        {
+        // Last order remembered by the browser
+        public LaundryOrder? LastOrder { get; private set; }
 
+        // Runs when the customer opens Track Order
+        public async Task OnGetAsync()
+        {
+            await LoadLastOrderAsync();
         }
 
         // Runs when the customer searches for an order
         public async Task<IActionResult> OnPostAsync()
         {
-            // Step 1: Check the input
+            await LoadLastOrderAsync();
+
             if (!ModelState.IsValid)
             {
                 return Page();
             }
 
-            // Step 2: Clean the tracking number
             string trackingNumber =
                 TrackingNumber.Trim().ToUpperInvariant();
 
-            // Step 3: Search the database
             Order = await _db.LaundryOrders
                 .AsNoTracking()
                 .FirstOrDefaultAsync(order =>
                     order.TrackingNumber == trackingNumber);
 
-            // Step 4: Check if the order exists
             if (Order == null)
             {
                 ModelState.AddModelError(
@@ -61,8 +62,34 @@ namespace LaunDrive.Pages.Customer
                 return Page();
             }
 
-            // Step 5: Display the found order
             return Page();
+        }
+
+        // Retrieve the last order using the saved cookie
+        private async Task LoadLastOrderAsync()
+        {
+            string? lastTrackingNumber =
+                Request.Cookies["LaunDriveLastTrackingNumber"];
+
+            if (string.IsNullOrWhiteSpace(lastTrackingNumber))
+            {
+                return;
+            }
+
+            LastOrder = await _db.LaundryOrders
+                .AsNoTracking()
+                .FirstOrDefaultAsync(order =>
+                    order.TrackingNumber == lastTrackingNumber);
+        }
+
+        // Allow the customer to clear the remembered order
+        public IActionResult OnPostClearLastOrder()
+        {
+            Response.Cookies.Delete(
+                "LaunDriveLastTrackingNumber"
+            );
+
+            return RedirectToPage();
         }
     }
 }

@@ -123,16 +123,32 @@ namespace LaunDrive.Pages.Customer
                 PaymentStatus = "Unpaid"
             };
 
+
             _db.LaundryOrders.Add(order);
 
             await _db.SaveChangesAsync();
+
+            // Remember the customer's last tracking number
+            Response.Cookies.Append(
+                "LaunDriveLastTrackingNumber",
+                order.TrackingNumber,
+                new CookieOptions
+                {
+                    Expires = DateTimeOffset.UtcNow.AddDays(30),
+                    HttpOnly = true,
+                    Secure = Request.IsHttps,
+                    SameSite = SameSiteMode.Lax,
+                    IsEssential = true
+                }
+            );
 
             return RedirectToPage(
                 "/Customer/Confirmation",
                 new { id = order.LaundryOrderId }
             );
-        
-    }
+
+
+        }
 
     }
 }

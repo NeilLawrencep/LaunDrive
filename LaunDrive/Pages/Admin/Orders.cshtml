@@ -1,4 +1,216 @@
 ﻿@page
 @model LaunDrive.Pages.Admin.OrdersModel
+
 @{
+    ViewData["Title"] = "Manage Orders";
 }
+
+<div class="admin-orders-page">
+
+    <!-- PAGE HEADING -->
+    <div class="orders-heading">
+
+        <h1>Manage Orders</h1>
+
+        <p>
+            View, search, and manage customer laundry orders.
+        </p>
+
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+    <section class="orders-filter-section">
+
+        <form method="get" class="orders-filter-form">
+
+            <!-- SEARCH INPUT -->
+            <div class="orders-search">
+
+                <label for="searchTerm">
+                    Search Orders
+                </label>
+
+                <input type="search"
+                       id="searchTerm"
+                       name="searchTerm"
+                       value="@Model.SearchTerm"
+                       placeholder="Search by tracking number or customer name" />
+
+            </div>
+
+            <!-- STATUS FILTER -->
+            <div class="orders-filter">
+
+                <label asp-for="StatusFilter">
+                    Order Status
+                </label>
+
+                <select asp-for="StatusFilter">
+
+                    <option value="All">All Statuses</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Picked Up">Picked Up</option>
+                    <option value="Washing">Washing</option>
+                    <option value="Drying">Drying</option>
+                    <option value="Ready for Delivery">
+                        Ready for Delivery
+                    </option>
+                    <option value="Out for Delivery">
+                        Out for Delivery
+                    </option>
+                    <option value="Completed">Completed</option>
+
+                </select>
+
+            </div>
+
+            <!-- FILTER BUTTONS -->
+            <div class="orders-filter-actions">
+
+                <button type="submit" class="orders-search-button">
+                    Search
+                </button>
+
+                <a asp-page="/Admin/Orders"
+                   class="orders-clear-button">
+                    Clear
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- ORDERS TABLE -->
+    <section class="orders-list-section">
+
+        <div class="orders-list-heading">
+
+            <h2>Customer Orders</h2>
+
+            <span class="orders-count">
+                @Model.Orders.Count order(s) found
+            </span>
+
+        </div>
+
+        @if (Model.Orders.Count == 0)
+        {
+            <!-- EMPTY RESULT -->
+            <div class="orders-empty">
+
+                <h3>No Orders Found</h3>
+
+                <p>
+                    There are no laundry orders matching
+                    your current search or filter.
+                </p>
+
+            </div>
+        }
+        else
+        {
+            <!-- ORDERS TABLE -->
+            <div class="orders-table-wrapper">
+
+                <table class="orders-table">
+
+                    <thead>
+                        <tr>
+                            <th>Tracking Number</th>
+                            <th>Customer</th>
+                            <th>Services</th>
+                            <th>Pieces</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var order in Model.Orders)
+                        {
+                            // Prepare selected laundry services
+                            var services = new List<string>();
+
+                            if (order.Wash)
+                            {
+                                services.Add("Wash");
+                            }
+
+                            if (order.Iron)
+                            {
+                                services.Add("Iron");
+                            }
+
+                            if (order.Fold)
+                            {
+                                services.Add("Fold");
+                            }
+
+                            <tr>
+
+                                <!-- TRACKING NUMBER -->
+                                <td class="orders-tracking">
+                                    @order.TrackingNumber
+                                </td>
+
+                                <!-- CUSTOMER NAME -->
+                                <td>
+                                    @order.CustomerName
+                                </td>
+
+                                <!-- SELECTED SERVICES -->
+                                <td>
+                                    @string.Join(" + ", services)
+                                </td>
+
+                                <!-- QUANTITY -->
+                                <td>
+                                    @order.NumberOfPieces
+                                </td>
+
+                                <!-- TOTAL PRICE -->
+                                <td>
+                                    ₱@order.TotalPrice.ToString("N2")
+                                </td>
+
+                                <!-- LAUNDRY STATUS -->
+                                <td>
+                                    <span class="orders-status">
+                                        @order.OrderStatus
+                                    </span>
+                                </td>
+
+                                <!-- PAYMENT STATUS -->
+                                <td>
+                                    <span class="orders-payment">
+                                        @order.PaymentStatus
+                                    </span>
+                                </td>
+
+                                <!-- VIEW BUTTON -->
+                                <td>
+                                    <a asp-page="/Admin/OrderDetails"
+                                       asp-route-id="@order.LaundryOrderId"
+                                       class="orders-view-button">
+                                        View
+                                    </a>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </section>
+
+</div>

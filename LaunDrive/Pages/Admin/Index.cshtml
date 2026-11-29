@@ -1,4 +1,145 @@
 ﻿@page
 @model LaunDrive.Pages.Admin.IndexModel
+
 @{
+    ViewData["Title"] = "Admin Dashboard";
 }
+
+<div class="admin-dashboard">
+
+    <!-- DASHBOARD HEADING -->
+    <div class="dashboard-heading">
+        <h1>Admin Dashboard</h1>
+        <p>
+            Welcome to LaunDrive!
+            Monitor and manage your laundry orders.
+        </p>
+    </div>
+
+    <!-- DASHBOARD STATISTICS -->
+    <div class="dashboard-stats">
+
+        <div class="dashboard-stat-card">
+            <h3>Total Orders</h3>
+            <strong>@Model.TotalOrders</strong>
+            <p>All laundry orders</p>
+        </div>
+
+        <div class="dashboard-stat-card">
+            <h3>Pending Orders</h3>
+            <strong>@Model.PendingOrders</strong>
+            <p>Waiting for pickup</p>
+        </div>
+
+        <div class="dashboard-stat-card">
+            <h3>In Progress</h3>
+            <strong>@Model.InProgressOrders</strong>
+            <p>Orders being processed</p>
+        </div>
+
+        <div class="dashboard-stat-card">
+            <h3>Completed Orders</h3>
+            <strong>@Model.CompletedOrders</strong>
+            <p>Finished laundry orders</p>
+        </div>
+
+    </div>
+
+    <!-- RECENT ORDERS -->
+    <section class="dashboard-recent-orders">
+
+        <div class="dashboard-section-heading">
+            <h2>Recent Orders</h2>
+
+            <a asp-page="/Admin/Orders"
+               class="btn-primary">
+                Manage Orders
+            </a>
+        </div>
+
+        @if (Model.RecentOrders.Count == 0)
+        {
+            <div class="dashboard-empty">
+                <p>No laundry orders yet.</p>
+                <p>
+                    Customer orders will appear here
+                    once they are submitted.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="dashboard-table-wrapper">
+
+                <table class="dashboard-table">
+
+                    <thead>
+                        <tr>
+                            <th>Tracking Number</th>
+                            <th>Customer</th>
+                            <th>Services</th>
+                            <th>Pieces</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            var services = new List<string>();
+
+                            if (order.Wash)
+                            {
+                                services.Add("Wash");
+                            }
+
+                            if (order.Iron)
+                            {
+                                services.Add("Iron");
+                            }
+
+                            if (order.Fold)
+                            {
+                                services.Add("Fold");
+                            }
+
+                            <tr>
+                                <td>@order.TrackingNumber</td>
+
+                                <td>@order.CustomerName</td>
+
+                                <td>@string.Join(" + ", services)</td>
+
+                                <td>@order.NumberOfPieces</td>
+
+                                <td>₱@order.TotalPrice.ToString("N2")</td>
+
+                                <td>
+                                    <span class="dashboard-status">
+                                        @order.OrderStatus
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a asp-page="/Admin/OrderDetails"
+                                       asp-route-id="@order.LaundryOrderId"
+                                       class="dashboard-view-button">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </section>
+
+</div>

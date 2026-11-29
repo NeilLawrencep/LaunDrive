@@ -52,6 +52,71 @@
 
     </section>
 
+    <!-- YOUR LAST ORDER -->
+    @if (Model.LastOrder != null)
+    {
+        <section class="track-info-card track-last-order">
+
+            <h3>Your Last Order</h3>
+
+            <p class="track-hint">
+                We remembered your most recent laundry order
+                from this browser.
+            </p>
+
+            <div class="track-info-row">
+                <span>Tracking Number</span>
+                <strong>@Model.LastOrder.TrackingNumber</strong>
+            </div>
+
+            <div class="track-info-row">
+                <span>Order Status</span>
+                <strong>@Model.LastOrder.OrderStatus</strong>
+            </div>
+
+            <div class="track-info-row">
+                <span>Payment Status</span>
+                <strong>@Model.LastOrder.PaymentStatus</strong>
+            </div>
+
+            <div class="track-last-order-actions">
+
+                <!-- CHECK ORDER PROGRESS -->
+                <form method="post">
+
+                    <input type="hidden"
+                           name="TrackingNumber"
+                           value="@Model.LastOrder.TrackingNumber" />
+
+                    <button type="submit" class="btn-primary">
+                        Check Order Progress
+                    </button>
+
+                </form>
+
+                <!-- RETURN TO CONFIRMATION -->
+                <a asp-page="/Customer/Confirmation"
+                   asp-route-id="@Model.LastOrder.LaundryOrderId"
+                   class="btn-secondary">
+                    View Order Details
+                </a>
+
+                <!-- FORGET THE REMEMBERED ORDER -->
+                <form method="post"
+                      asp-page-handler="ClearLastOrder">
+
+                    <button type="submit" class="btn-secondary">
+                        Forget Last Order
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+    }
+
+
     <!-- DISPLAY ORDER IF FOUND -->
     @if (Model.Order != null)
     {

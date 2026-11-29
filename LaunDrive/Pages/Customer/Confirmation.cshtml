@@ -36,6 +36,8 @@
             Your laundry order has been received.
         </p>
 
+        
+        
         <div class="confirmation-tracking">
 
             <span>Your Tracking Number</span>
@@ -46,7 +48,24 @@
                 Keep this number to track your laundry.
             </p>
 
+            <label for="trackingNumber">
+                Copy your tracking number below:
+            </label>
+
+            <input type="text"
+                   id="trackingNumber"
+                   value="@order.TrackingNumber"
+                   readonly
+                   class="tracking-copy-field" />
+
+            <p>
+                Click the field, press Ctrl + A,
+                then Ctrl + C to copy.
+            </p>
+
         </div>
+
+
 
     </section>
 
