@@ -1,5 +1,6 @@
 ﻿@page
 @model LaunDrive.Pages.Customer.CreateModel
+@using LaunDrive.Services
 
 @{
     ViewData["Title"] = "Place Order";
@@ -96,10 +97,15 @@
                         </span>
 
 
+                        
                         <span class="laundry-option-text">
                             <strong>Wash</strong>
                             <small>Drying included</small>
+                            <strong class="laundry-option-price">
+                                ₱@(LaundryPricingService.WashPrice.ToString("0")) / piece
+                            </strong>
                         </span>
+
 
                         <span class="laundry-option-circle"></span>
                     </label>
@@ -131,10 +137,15 @@
                         </span>
 
 
+                        
                         <span class="laundry-option-text">
                             <strong>Iron</strong>
                             <small>Remove wrinkles</small>
+                            <strong class="laundry-option-price">
+                                ₱@(LaundryPricingService.IronPrice.ToString("0")) / piece
+                            </strong>
                         </span>
+    
 
                         <span class="laundry-option-circle"></span>
                     </label>
@@ -165,10 +176,15 @@
                         </span>
 
 
+                        
                         <span class="laundry-option-text">
                             <strong>Fold</strong>
                             <small>Neatly fold clothes</small>
+                            <strong class="laundry-option-price">
+                                ₱@(LaundryPricingService.FoldPrice.ToString("0")) / piece
+                            </strong>
                         </span>
+
 
                         <span class="laundry-option-circle"></span>
                     </label>
@@ -181,6 +197,13 @@
                 Drying is automatically included when Wash
                 is selected.
             </p>
+            
+            <p class="order-hint">
+                Pickup &amp; Delivery Fee:
+                ₱@(LaundryPricingService.DeliveryFee.ToString("0"))
+                per order.
+            </p>
+
 
             <div class="form-field">
                 <label asp-for="Input.NumberOfPieces">

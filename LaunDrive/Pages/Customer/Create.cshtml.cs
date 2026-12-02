@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using LaunDrive.Data;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 
 namespace LaunDrive.Pages.Customer
 {
@@ -26,8 +27,14 @@ namespace LaunDrive.Pages.Customer
             [Required]
             public string CustomerName { get; set; } = string.Empty;
 
-            [Required]
+
+            [Required(ErrorMessage = "Contact number is required.")]
+            [RegularExpression(
+                @"^(09\d{9}|\+639\d{9})$",
+                ErrorMessage = "Enter a valid Philippine mobile number."
+            )]
             public string ContactNumber { get; set; } = string.Empty;
+
 
             // Laundry services
             public bool Wash { get; set; }
@@ -97,9 +104,19 @@ namespace LaunDrive.Pages.Customer
                 Input.NumberOfPieces
             );
 
+            string trackingNumber;
+
+            do
+            {
+                trackingNumber = "LD-" +
+                    Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
+            }
+            while (await _db.LaundryOrders.AnyAsync(
+                order => order.TrackingNumber == trackingNumber));
+
             LaundryOrder order = new LaundryOrder
             {
-                TrackingNumber = "LD-" + Guid.NewGuid().ToString("N").ToUpperInvariant(),
+                TrackingNumber = trackingNumber,
 
                 CustomerName = Input.CustomerName,
                 ContactNumber = Input.ContactNumber,
